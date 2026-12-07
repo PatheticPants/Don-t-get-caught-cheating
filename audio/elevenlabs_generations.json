@@ -1,0 +1,22 @@
+{
+  "flow_id": "tWcFLtF18CNB8wRuT6Nk",
+  "model": "eleven_text_to_sound_v3",
+  "sounds": {
+    "Shutter": {"prompt": "Smartphone camera shutter click, single crisp snap, close-mic, dry", "generations": ["3V7hAJevVrkXS8c16lOk", "KU51shRITQgXMckIjQEI", "pwkAdgxuF9Hh4WFSNIkC", "T5SgszuHE67UWzrkcz12"]},
+    "Step": {"prompt": "Single footstep of a hard-soled leather shoe on a linoleum floor, close, dry", "generations": ["W85uiC8bo4IMBVFxVQLX", "mu94hw4dXMksfMpGfkwR", "vhEWGcDPoNdz097MfHL0", "6PaTq5MloDiQ8kvgZrj9"]},
+    "Bell": {"prompt": "Old school electric bell ringing for two seconds, bright metallic rattle, in a hallway", "generations": ["heOMZC7OrLsbbNTXBfgR", "zXL2UUNYxLEPVd8QRA7a", "BKSEzEpsQLZZqN2bpO6U", "pEQW0xGtn6btSe5NSzyT"]},
+    "Caught": {"prompt": "Short dramatic fail sting, descending low brass hit with a timpani thump, cartoon game over", "generations": ["XwxvW9HomNBaJwWXPT7b", "6cQfUr2LsE3a7wexkOrm", "QbwKqYutPFgyWjUr3wiN", "OFqtsSNEs1hOte2XSHdz"]},
+    "Heartbeat": {"prompt": "Tense heartbeat, deep muffled thumps at a steady pace, close-mic, seamless loop", "generations": ["u4d2j8fhjxFj0tEZXj7L", "A59nCbz6BRRHsQ4q4FCe", "0vimT3r0NSaNgBZR9AVn", "t3vNrU9j24SajQVX9Jhw"]},
+    "Ding": {"prompt": "Soft phone notification chime, two bright rising notes, short", "generations": ["i8toJixFsXss4wM5R6he", "BnXXFnJISTPf2c6ecDey", "YKZz9JzwvIOH0uHUQmXb", "9fRkt5GJdcfob2ZOnxhZ"]},
+    "Pencil": {"prompt": "Pencil scribbling one quick mark on paper, short scratch, close-mic", "generations": ["zysWKUGgzQ7iuOH2nYgH", "2SCAFP2izY6dIKT7vuRb", "MN2jgk2Q4J9uNKmv5Pd0", "9CA1HuQPu9jTuZLGaheK"]},
+    "Page": {"prompt": "Single paper page turning, crisp flick, close-mic", "generations": ["urLVmuCMSEo6JVS8oPv7", "Sjw2yfv54R1GnX2IMDRn", "s1zNO2DBUbCT0SqTy2jo", "iQR6kvptuuwqJ2lIsbrg"]},
+    "Whoosh": {"prompt": "Quick light whoosh of a small object thrown through the air", "generations": ["8bCUQap72jVqkVK9OtQc", "FZ1uftIlZWHy57AqyDEl", "5qtIk5Awk7kJ9wQOu8cQ", "JWFq8fq5At6iw2rKvUDn"]},
+    "Thud": {"prompt": "Crumpled paper ball landing on a hard floor, soft light tap and rustle", "generations": ["4JYt9BuZTRG2mhphQQ15", "BErBM8qq0nR51xUv1iEY", "ftVtQWeREZCnJCxV2aBT", "vjls6GrwRK90L0clRX4T"]},
+    "Hey": {"prompt": "Child gasps in annoyed surprise, short sharp intake of breath", "generations": ["XH6rrlvsvfZFQSxXu65X", "UTxpBStFbRRDqCqY1yXc", "L166aHH6vJ1djlVfnEAs", "j78YihPstWWEuCooyyjX"]},
+    "Warn": {"prompt": "Stern adult clearing their throat loudly, a pointed ahem, close-mic", "generations": ["C8hgvA782mPOHTJHnmNp", "SLaVl3A7oN8lA3FtpOKC", "4ZN6mKzUsoV8YDFpgHoj", "jNxF3Yx0UXZXpdgJVyry"]},
+    "Coin": {"prompt": "Bright coin reward jingle, short sparkling chime, game pickup", "generations": ["T9oYr83aFFvOWlCtNLnq", "S0nwexyw4MnunSFcrlKY", "U6hpqBkzEKlaRIG58xhk", "qanPVmCccqk6OVklRGXy"]},
+    "Stamp": {"prompt": "Heavy rubber stamp slammed onto paper on a wooden desk, firm thud", "generations": ["FW9pTzN0V39QricCebAc", "Wk0yr573fqope637AoGs", "00P628c7vFA5aLbY0Yk2", "SR02pDRpSzluy37oEx2y"]},
+    "Ambience": {"prompt": "Quiet classroom during an exam, faint pencils scratching, a wall clock ticking, soft room tone, seamless loop", "generations": ["hEdCg4Csxy2Gi7w1yCm6", "SlOnprEzRq2ZRnfiyZKq", "pc9fGlDyFfwF4WVSRmbF", "rHZ6UDkWVBgSpFJSz1vU"]},
+    "Click": {"prompt": "Soft interface button click, short clean tick", "generations": ["XTVZfYnB5ERc5bI5vVxi", "y2At1ibSjZm5pqqPrLe7", "FFYXvC5GeQvsEv9V2fBH", "bjzGda7Lu32CydDwNRAx"]}
+  }
+}

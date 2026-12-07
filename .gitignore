@@ -1,0 +1,14 @@
+# Reference video is never committed
+Example video/
+# Blender backups and scratch renders
+*.blend1
+blender/preview/
+# Studio lock/backup files
+*.rbxl.lock
+*.rbxlx.lock
+place/*.bak
+__pycache__/
+# Raw sound generations and playtest captures
+audio/raw/
+studio/shots/
+blender/export/kit_test.glb
