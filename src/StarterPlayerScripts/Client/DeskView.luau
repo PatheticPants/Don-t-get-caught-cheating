@@ -58,6 +58,7 @@ end
 -- ---------------------------------------------------------------- booklet
 local function buildBooklet(part: BasePart)
 	local gui = Ui.surface(part, "Booklet", PPS, holder)
+	part.CanQuery = true     -- taps and clicks reach a SurfaceGui only through a part that ray casts can hit
 	local h = part.Size.X * PPS     -- the paper parts are turned a quarter: X runs down the page
 	local root = Ui.frame({ Size = UDim2.fromScale(1, 1), BackgroundColor3 = Ui.Paper, Parent = gui })
 	Ui.frame({ Size = UDim2.new(1, -40, 0, 3), Position = UDim2.fromOffset(20, 58), BackgroundColor3 = Ui.Ink, Parent = root })
@@ -142,6 +143,7 @@ end
 -- ---------------------------------------------------------------- answer sheet
 local function sheetLayout(part: BasePart, name: string, interactive: boolean)
 	local gui = Ui.surface(part, name, PPS, holder)
+	if interactive then part.CanQuery = true end
 	local h = part.Size.X * PPS
 	local root = Ui.frame({ Size = UDim2.fromScale(1, 1), BackgroundColor3 = Ui.Paper, Parent = gui })
 	Ui.label({ Size = UDim2.new(1, -24, 0, 34), Position = UDim2.fromOffset(12, 8), Text = "ANSWER SHEET", Font = Ui.Title, TextSize = 26, TextXAlignment = Enum.TextXAlignment.Left, Parent = root })

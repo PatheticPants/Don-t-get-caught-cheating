@@ -92,7 +92,7 @@ Remotes.RoundState.OnClientEvent:Connect(function(s)
 			Audio.play("Bell")
 			if s.active then
 				Hud.banner("BEGIN!", nil, 1.6)
-				Hud.hint("Press W to look at your paper.", 5)
+				Hud.hint(if State.touchOnly() then "Tap PAPER to look at your test." else "Press W to look at your paper.", 5)
 			end
 		elseif s.phase == Constants.Phase.Results then
 			Audio.play("Bell")

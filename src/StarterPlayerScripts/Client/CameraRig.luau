@@ -51,9 +51,14 @@ local function target(camera: Camera): (CFrame, number)
 	if pose == "Write" then
 		local vf = math.rad(55)
 		local vp = camera.ViewportSize
-		local hf = 2 * math.atan(math.tan(vf / 2) * vp.X / math.max(1, vp.Y))
-		local h = math.max(1.3 / math.tan(vf / 2), 1.9 / math.tan(hf / 2))
-		local focus = Vector3.new(-0.12, 3.32, 0.14)
+		local tv = math.tan(vf / 2)
+		local th = tv * vp.X / math.max(1, vp.Y)
+		-- the two sheets are about 3.4 x 2.0 studs; fit them between the clock and the action bar
+		local _, _, top, bottom = State.layout(vp)
+		local free = math.max(vp.Y * 0.5, vp.Y - top - bottom)
+		local h = math.max(1.02 / tv * vp.Y / free, 1.78 / th)
+		local perPixel = 2 * h * tv / math.max(1, vp.Y)          -- studs per pixel at the desk
+		local focus = Vector3.new(-0.23, 3.32, 0.19 - (top - bottom) / 2 * perPixel)
 		return d * CFrame.lookAt(focus + Vector3.new(0, h, 0.5), focus, Vector3.new(0, 0, -1)), 55
 	elseif pose == "PhoneAim" then
 		local focus = Constants.BOOKLET_OFFSET
@@ -113,7 +118,7 @@ function CameraRig.init()
 				CameraRig.addLook(input.Delta.X * 0.0042, input.Delta.Y * 0.0042)
 			end
 		elseif input.UserInputType == Enum.UserInputType.Touch and not processed then
-			if State.pose == "Idle" then
+			if freeLook() then
 				CameraRig.addLook(input.Delta.X * 0.006, input.Delta.Y * 0.006)
 			end
 		end

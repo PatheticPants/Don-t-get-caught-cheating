@@ -22,6 +22,10 @@ of four, two pairs facing each other, so there is always someone beside you and 
 | G | Throw a paper ball so the teacher goes to investigate | high for a moment |
 | S | Look up and act natural | none |
 
+On a phone or tablet the six buttons along the bottom do the same jobs (hold the two PEEK buttons), you
+drag to look around, tap answers on the paper, and tap the test to take the photo. The game is locked to
+landscape.
+
 The teacher has a vision cone. Being seen in a risky pose fills the suspicion bar; the eye on the HUD
 opens as the teacher's attention gets close. A full bar means caught: an F and no coins. Teachers
 rotate between rounds (Mr. Dozer, Ms. Hawk, Coach Brick) and differ in speed, eyesight and habits.
@@ -62,6 +66,11 @@ movement is published as segments that both sides evaluate with the same maths.
 Studio-only test hooks: `workspace:SetAttribute("DgccNoCatch", true)` on the server stops suspicion
 rising, the client's `ReplicatedStorage.DgccDebug` BindableEvent can set poses, answer and hand in, and
 `ServerStorage.DgccServerDebug` can act as any player or trigger the step-out and a tattling classmate.
+
+Touch can be tested in Studio: `tools/dev_set.lua` (Edit mode) switches the viewport to an iPad, and
+`tools/dbg_touch.lua` (server, during Play) makes the HUD act as if no keyboard were attached. The desk
+papers must keep `CanQuery` on, or taps never reach their SurfaceGuis. Studio stops drawing frames when
+the monitor sleeps, which hangs screenshots; `tools/display_awake.ps1` keeps it on.
 
 Multiplayer can be tested without a second account: `tools/mp_start.lua` (run in Edit mode) starts a
 Studio test with simulated players, and the other `tools/mp_*.lua` files inspect it. Studio only

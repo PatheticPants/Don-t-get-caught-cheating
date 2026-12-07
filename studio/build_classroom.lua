@@ -158,6 +158,7 @@ for _, pz in POD_Z do
 			-- papers are turned a quarter so a SurfaceGui on the top face reads upright from the chair
 			local booklet = part("Booklet", Vector3.new(2.1, 0.04, 1.7), origin * CFrame.new(-0.95, 3.32, 0.12) * CFrame.Angles(0, -math.pi / 2, 0), hex("FBF8EE"), Enum.Material.SmoothPlastic, d)
 			local sheet = part("Sheet", Vector3.new(2.0, 0.03, 1.3), origin * CFrame.new(0.72, 3.315, 0.15) * CFrame.Angles(0, -math.pi / 2, 0), hex("F4F8F4"), Enum.Material.SmoothPlastic, d)
+			booklet.CanQuery = true; sheet.CanQuery = true     -- so taps reach the SurfaceGuis on them
 			booklet.CastShadow = false; sheet.CastShadow = false
 			local pencil = place("Pencil", origin * CFrame.new(1.7, 3.3, 0.2) * yaw(rng:NextNumber(-12, 12)), d)
 			pencil.Name = "Pencil"

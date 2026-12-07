@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local MarketplaceService = game:GetService("MarketplaceService")
+local GuiService = game:GetService("GuiService")
 
 local Constants = require(ReplicatedStorage.Shared.Constants)
 local State = require(script.Parent.ClientState)
@@ -20,7 +21,8 @@ local Hud = {}
 
 local gui: ScreenGui
 local scale: UIScale
-local clock, subLine, coinLabel
+local clock, clockBox, subLine, coinLabel, coinPill
+local touchMode: boolean? = nil
 local meter, meterFill, eyeLid, eyePupil, eyeLabel, eyeWhite
 local vignette = {}
 local hint, banner, flash
@@ -68,15 +70,30 @@ function Hud.flash()
 end
 
 -- ---------------------------------------------------------------- construction
+local HOW_TO_KEYS = "<b><font size=\"24\">HOW TO PASS</font></b>\n\n"
+	.. "<b>W</b>  Look at your paper and click your answers.\n\n"
+	.. "<b>F</b>  Phone: photograph a page, hide the phone, read the answers.\n\n"
+	.. "<b>Q / E</b>  Hold to peek beside you or across your table. Kids in glasses know their stuff. Kids in a tie tell the teacher.\n\n"
+	.. "<b>G</b>  Throw a paper ball to send the teacher the wrong way.\n\n"
+	.. "<b>S</b>  Look up and act natural when the eye opens.\n\n"
+	.. "<font color=\"#D9483F\"><b>Fill the red bar and you fail.</b></font>  No cheating at all pays double."
+local HOW_TO_TOUCH = "<b><font size=\"24\">HOW TO PASS</font></b>\n\n"
+	.. "<b>PAPER</b>  Look at your test and tap your answers.\n\n"
+	.. "<b>PHONE</b>  Photograph a page, hide the phone, read the answers.\n\n"
+	.. "<b>PEEK</b>  Hold to peek beside you or across your table. Kids in glasses know their stuff. Kids in a tie tell the teacher.\n\n"
+	.. "<b>THROW</b>  Look where you want it to land, then throw a paper ball to send the teacher the wrong way.\n\n"
+	.. "<b>LOOK UP</b>  Act natural when the eye opens.\n\n"
+	.. "<font color=\"#D9483F\"><b>Fill the red bar and you fail.</b></font>  No cheating at all pays double."
+
 local function actionButton(parent, order: number, key: string, text: string, color: Color3)
 	local b = Ui.button({
 		Size = UDim2.fromOffset(118, 78), LayoutOrder = order, BackgroundColor3 = Ui.Paper, Text = "", Parent = parent,
 	}, { Ui.corner(14), Ui.stroke(3) })
 	Ui.frame({ Size = UDim2.new(1, 0, 0, 8), Position = UDim2.new(0, 0, 1, -8), BackgroundColor3 = color, Parent = b }, { Ui.corner(6) })
-	Ui.label({ Size = UDim2.fromOffset(30, 26), Position = UDim2.fromOffset(6, 5), Text = key, TextSize = 16, BackgroundTransparency = 0, BackgroundColor3 = Ui.Ink, TextColor3 = WHITE, Parent = b }, { Ui.corner(6) })
+	local keyLabel = Ui.label({ Name = "Key", Size = UDim2.fromOffset(30, 26), Position = UDim2.fromOffset(6, 5), Text = key, TextSize = 16, BackgroundTransparency = 0, BackgroundColor3 = Ui.Ink, TextColor3 = WHITE, Parent = b }, { Ui.corner(6) })
 	local label = Ui.label({ Name = "Label", Size = UDim2.new(1, -8, 0, 34), Position = UDim2.fromOffset(4, 32), Text = text, Font = Ui.Title, TextSize = 19, Parent = b })
 	local count = Ui.label({ Name = "Count", Size = UDim2.fromOffset(40, 26), Position = UDim2.new(1, -46, 0, 5), Text = "", TextSize = 18, TextXAlignment = Enum.TextXAlignment.Right, Parent = b })
-	return { button = b, label = label, count = count, color = color }
+	return { button = b, label = label, count = count, color = color, key = keyLabel }
 end
 
 local function build()
@@ -93,13 +110,14 @@ local function build()
 	scale = Ui.new("UIScale", { Parent = root })
 	rootFrame = root
 
-	-- top: clock
-	local top = Ui.frame({ Size = UDim2.fromOffset(250, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 44), BackgroundColor3 = Ui.Ink, Parent = root }, { Ui.corner(18), Ui.stroke(3, WHITE, 0.2) })
+	-- top: clock on the left and the suspicion meter on the right, one row, so neither sits on the test
+	local top = Ui.frame({ Size = UDim2.fromOffset(250, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -232, 0, 44), BackgroundColor3 = Ui.Ink, Parent = root }, { Ui.corner(18), Ui.stroke(3, WHITE, 0.2) })
+	clockBox = top
 	clock = Ui.label({ Size = UDim2.new(1, 0, 0, 52), Position = UDim2.fromOffset(0, 4), Text = "0:00", Font = Ui.Title, TextSize = 46, TextColor3 = WHITE, Parent = top })
 	subLine = Ui.label({ Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 56), Text = "", TextSize = 15, TextColor3 = Ui.Yellow, Parent = top })
 
 	-- suspicion meter with the eye
-	meter = Ui.frame({ Size = UDim2.fromOffset(360, 30), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 30, 0, 142), BackgroundColor3 = Ui.Ink, Visible = false, Parent = root }, { Ui.corner(15), Ui.stroke(3, WHITE, 0.2) })
+	meter = Ui.frame({ Size = UDim2.fromOffset(360, 30), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 177, 0, 71), BackgroundColor3 = Ui.Ink, Visible = false, Parent = root }, { Ui.corner(15), Ui.stroke(3, WHITE, 0.2) })
 	local track = Ui.frame({ Size = UDim2.new(1, -10, 1, -10), Position = UDim2.fromOffset(5, 5), BackgroundColor3 = Color3.fromHex("33363E"), ClipsDescendants = true, Parent = meter }, { Ui.corner(10) })
 	meterFill = Ui.frame({ Size = UDim2.fromScale(0, 1), BackgroundColor3 = Ui.Green, Parent = track }, { Ui.corner(10) })
 	Ui.frame({ Size = UDim2.new(0, 3, 1, 0), Position = UDim2.fromScale(Constants.SUSPICION_WARN / 100, 0), BackgroundColor3 = WHITE, BackgroundTransparency = 0.4, Parent = track })
@@ -111,9 +129,9 @@ local function build()
 	eyeLabel = Ui.label({ Size = UDim2.fromOffset(360, 24), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 6), Text = "", Font = Ui.Title, TextSize = 20, TextColor3 = WHITE, Parent = meter }, { Ui.textStroke(3) })
 
 	-- coins
-	local coins = Ui.frame({ Size = UDim2.fromOffset(150, 44), Position = UDim2.fromOffset(24, 60), BackgroundColor3 = Ui.Ink, Parent = root }, { Ui.corner(22), Ui.stroke(3, WHITE, 0.2) })
-	Ui.frame({ Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(9, 8), BackgroundColor3 = Ui.Yellow, Parent = coins }, { Ui.corner(0.5, true), Ui.stroke(3, Color3.fromHex("B88A12")) })
-	coinLabel = Ui.label({ Size = UDim2.new(1, -52, 1, 0), Position = UDim2.fromOffset(46, 0), Text = "0", Font = Ui.Title, TextSize = 24, TextColor3 = WHITE, TextXAlignment = Enum.TextXAlignment.Left, Parent = coins })
+	coinPill = Ui.frame({ Size = UDim2.fromOffset(150, 44), Position = UDim2.fromOffset(24, 60), BackgroundColor3 = Ui.Ink, Parent = root }, { Ui.corner(22), Ui.stroke(3, WHITE, 0.2) })
+	Ui.frame({ Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(9, 8), BackgroundColor3 = Ui.Yellow, Parent = coinPill }, { Ui.corner(0.5, true), Ui.stroke(3, Color3.fromHex("B88A12")) })
+	coinLabel = Ui.label({ Size = UDim2.new(1, -52, 1, 0), Position = UDim2.fromOffset(46, 0), Text = "0", Font = Ui.Title, TextSize = 24, TextColor3 = WHITE, TextXAlignment = Enum.TextXAlignment.Left, Parent = coinPill })
 
 	-- banner + hint
 	banner = Ui.label({ Size = UDim2.new(1, -80, 0, 80), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.26, 0), Text = "", Font = Ui.Title, TextSize = 60, TextColor3 = WHITE, Visible = false, ZIndex = 20, Parent = root }, { Ui.textStroke(5) })
@@ -121,6 +139,7 @@ local function build()
 
 	-- action bar
 	local bar = Ui.frame({ Size = UDim2.new(1, 0, 0, 84), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -30), BackgroundTransparency = 1, Parent = root }, {
+		Ui.new("UIScale", { Name = "Grow" }),
 		Ui.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 	buttons.LeanSide = actionButton(bar, 1, "Q", "PEEK SIDE", Ui.Blue)
@@ -136,12 +155,20 @@ local function build()
 	end)
 	buttons.Throw.button.Activated:Connect(Actions.throw)
 	for name, dir in { LeanSide = "Side", LeanAcross = "Across" } do
+		-- hold to peek; the release is watched globally so a finger that slides off the button still lets go
 		local b = buttons[name].button
+		local held: InputObject? = nil
 		b.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then Actions.lean(dir, true) end
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				held = input
+				Actions.lean(dir, true)
+			end
 		end)
-		b.InputEnded:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then Actions.lean(dir, false) end
+		UserInputService.InputEnded:Connect(function(input)
+			if held and (input == held or (held.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseButton1)) then
+				held = nil
+				Actions.lean(dir, false)
+			end
 		end)
 	end
 	buttons.bar = bar
@@ -155,13 +182,7 @@ local function build()
 	howTo = Ui.label({
 		Size = UDim2.fromOffset(380, 432), Position = UDim2.fromOffset(30, 120), TextSize = 18, Font = Ui.Body, RichText = true, TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Parent = interPanel,
-		Text = "<b><font size=\"24\">HOW TO PASS</font></b>\n\n"
-			.. "<b>W</b>  Look at your paper and click your answers.\n\n"
-			.. "<b>F</b>  Phone: photograph a page, hide the phone, read the answers.\n\n"
-			.. "<b>Q / E</b>  Hold to peek beside you or across your table. Kids in glasses know their stuff. Kids in a tie tell the teacher.\n\n"
-			.. "<b>G</b>  Throw a paper ball to send the teacher the wrong way.\n\n"
-			.. "<b>S</b>  Look up and act natural when the eye opens.\n\n"
-			.. "<font color=\"#D9483F\"><b>Fill the red bar and you fail.</b></font>  No cheating at all pays double.",
+		Text = HOW_TO_KEYS,
 	})
 	Ui.label({ Size = UDim2.fromOffset(410, 30), Position = UDim2.fromOffset(440, 118), Text = "SCHOOL SHOP", Font = Ui.Title, TextSize = 24, TextXAlignment = Enum.TextXAlignment.Left, Parent = interPanel })
 	shopList = Ui.frame({ Size = UDim2.fromOffset(410, 366), Position = UDim2.fromOffset(440, 152), BackgroundTransparency = 1, Parent = interPanel }, {
@@ -288,6 +309,7 @@ local function refreshPhase()
 	local exam = State.phase == Constants.Phase.Exam
 	local acting = exam and State.active and not player:GetAttribute("Caught")
 	meter.Visible = acting
+	clockBox.Position = UDim2.new(0.5, if acting then -232 else 0, 0, 44)     -- alone, the clock sits in the middle
 	buttons.bar.Visible = acting and not State.handedIn
 	interPanel.Visible = State.phase == Constants.Phase.Intermission
 	resultPanel.Visible = State.phase == Constants.Phase.Results
@@ -307,6 +329,14 @@ local function refreshPhase()
 	refreshShop()
 end
 
+local TOUCH_HINTS = {
+	Idle = "Drag to look around",
+	PhoneAim = "Tap the test to take the photo",
+	PhoneLap = "Phone hidden in your lap. Wait for the answers.",
+	LeanSide = "Let go before they notice",
+	LeanAcross = "Let go before they notice",
+}
+
 local POSE_HINTS = {
 	Idle = "Mouse: look around    W: your paper    F: phone    hold Q: peek beside    hold E: peek across    G: throw",
 	Write = "Click an answer    A / D: turn the page    S: look up",
@@ -318,9 +348,23 @@ local POSE_HINTS = {
 
 local function step(dt: number)
 	local vp = workspace.CurrentCamera.ViewportSize
-	local k = math.clamp(math.min(vp.X / 1500, vp.Y / 860), 0.45, 1.6)
+	local k, grow = State.layout(vp)
+	local touch = State.touchOnly()
 	scale.Scale = k
 	rootFrame.Size = UDim2.fromScale(1 / k, 1 / k)      -- UIScale shrinks the frame too; undo that so it still fills the screen
+	if touch ~= touchMode then
+		-- phones and tablets: bigger buttons, no key names
+		touchMode = touch
+		buttons.bar.Grow.Scale = grow
+		hint.Position = UDim2.new(0.5, 0, 1, -(30 + 84 * grow + 14))
+		howTo.Text = if touch then HOW_TO_TOUCH else HOW_TO_KEYS
+		for _, name in { "LeanSide", "Write", "Idle", "Phone", "Throw", "LeanAcross" } do
+			buttons[name].key.Visible = not touch
+			buttons[name].label.Position = UDim2.fromOffset(4, if touch then 20 else 32)
+		end
+	end
+	-- keep the coins clear of the Roblox buttons in the top-left corner
+	coinPill.Position = UDim2.fromOffset(24, math.max(60, (GuiService:GetGuiInset().Y + 10) / k))
 
 	-- clock
 	local left = State.endsAt - State.now()
@@ -351,7 +395,7 @@ local function step(dt: number)
 	local t = os.clock()
 	eyePupil.Position = UDim2.fromScale(0.5 + math.sin(t * 2.3) * 0.12, 0.5)
 	local risky = Constants.Pose[State.pose] and Constants.Pose[State.pose].exposure > 0
-	eyeLabel.Text = if watched and risky then "SHE SEES YOU!" elseif watched then "watching you" else ""
+	eyeLabel.Text = if watched and risky then "TEACHER SEES YOU!" elseif watched then "watching you" else ""
 	eyeLabel.TextColor3 = if watched and risky then Ui.Red else WHITE
 	meter.Rotation = if s > 0.7 then math.sin(t * 40) * 1.2 else 0
 	for _, f in vignette do
@@ -378,9 +422,7 @@ local function step(dt: number)
 		local text = ""
 		if exam and State.active then
 			text = if State.handedIn then "Handed in. Sit tight and look innocent." else (POSE_HINTS[State.pose] or "")
-			if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
-				text = if State.pose == "Idle" then "Drag to look around" else ""
-			end
+			if touch and not State.handedIn then text = TOUCH_HINTS[State.pose] or "" end
 		elseif exam then
 			text = if player:GetAttribute("Caught") then "You are out until the next test." else "Test in progress. You join the next one."
 		end
