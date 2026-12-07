@@ -12,3 +12,6 @@ __pycache__/
 audio/raw/
 studio/shots/
 blender/export/kit_test.glb
+
+# scratch query run through execute_luau
+tools/q.lua
