@@ -3,7 +3,9 @@
 A Roblox classroom game. You sit a test you have not studied for, a teacher patrols the room, and you
 pass by any means you can get away with.
 
-![Screens](docs/screens.jpg)
+![Pods](docs/pods.jpg)
+
+![Screens from the first build, before the pods](docs/screens.jpg)
 
 ## How it plays
 
