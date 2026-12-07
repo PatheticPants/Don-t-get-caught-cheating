@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Constants = require(ReplicatedStorage.Shared.Constants)
 local State = require(script.Parent.ClientState)
+local World = require(script.Parent.World)
 
 local player = Players.LocalPlayer
 local CameraRig = {}
@@ -32,6 +33,13 @@ function CameraRig.addLook(dx: number, dy: number)
 	pitch = math.clamp(pitch - dy, PITCH_MIN, PITCH_MAX)
 end
 
+-- The desks face each other, not the front: start each phase turned most of the way to the chalkboard.
+function CameraRig.faceFront()
+	local board = State.deskCF:PointToObjectSpace(Vector3.new(0, 6, -32))
+	yaw = math.clamp(math.atan2(-board.X, -board.Z) * 0.5, -YAW_LIMIT, YAW_LIMIT)
+	pitch = math.rad(-5)
+end
+
 function CameraRig.shake(amount: number)
 	shake = math.max(shake, amount)
 end
@@ -52,12 +60,23 @@ local function target(camera: Camera): (CFrame, number)
 		return d * CFrame.lookAt(focus + Vector3.new(0, 2.7, 0.8), focus, Vector3.new(0, 0, -1)), 60
 	elseif pose == "PhoneLap" then
 		return d * CFrame.new(eye + Vector3.new(0, 0.1, 0.45)) * CFrame.Angles(math.rad(-80), 0, 0), 62
-	elseif pose == "LeanL" or pose == "LeanR" then
-		local dir = if pose == "LeanL" then -1 else 1
-		local sheet = Vector3.new(dir * Constants.DESK_SPACING_X, 0, 0) + Constants.SHEET_OFFSET
-		-- craned right over their desk (clear of their head), rolled so their sheet sits upright on screen
-		local pos = Vector3.new(sheet.X - dir * 1.3, 7.0, 1.45)
-		return d * CFrame.lookAt(pos, sheet, Vector3.new(0, 0, -1)), 44
+	elseif pose == "LeanSide" or pose == "LeanAcross" then
+		local side = pose == "LeanSide"
+		local model = State.deskModel
+		local other = model and World.deskByIndex(model:GetAttribute(if side then "Beside" else "Across"))
+		local sheetPart = other and other:FindFirstChild("Sheet")
+		if sheetPart then
+			-- their answer sheet in my desk's space; the view is top-down with "away from me" up the screen
+			local sheet = d:PointToObjectSpace(sheetPart.Position)
+			local pos
+			if side then
+				local dir = model:GetAttribute("Side") or 1
+				pos = Vector3.new(sheet.X - dir * 0.9, 6.6, 1.3)       -- craned sideways over their half
+			else
+				pos = Vector3.new(sheet.X * 0.6, 6.4, sheet.Z + 1.5)   -- half out of the chair, over the table
+			end
+			return d * CFrame.lookAt(pos, sheet, Vector3.new(0, 0, -1)), 44
+		end
 	end
 	if CameraRig.lookAtPoint then
 		local from = d * eye

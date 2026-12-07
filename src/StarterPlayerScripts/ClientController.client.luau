@@ -83,6 +83,7 @@ Remotes.RoundState.OnClientEvent:Connect(function(s)
 		State.peek = nil
 		State.handedIn = false
 		CameraRig.lookAtPoint = nil
+		CameraRig.faceFront()
 		if State.pose ~= "Idle" then
 			State.pose = "Idle"
 			State.emit("pose", "Idle")
@@ -200,9 +201,9 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	elseif key == KEYS.F then
 		Actions.phone()
 	elseif key == KEYS.Q then
-		Actions.lean(-1, true)
+		Actions.lean("Side", true)
 	elseif key == KEYS.E then
-		Actions.lean(1, true)
+		Actions.lean("Across", true)
 	elseif key == KEYS.G then
 		Actions.throw()
 	elseif key == KEYS.A or key == KEYS.Left then
@@ -217,9 +218,9 @@ UserInputService.InputBegan:Connect(function(input, processed)
 end)
 UserInputService.InputEnded:Connect(function(input)
 	if input.KeyCode == KEYS.Q then
-		Actions.lean(-1, false)
+		Actions.lean("Side", false)
 	elseif input.KeyCode == KEYS.E then
-		Actions.lean(1, false)
+		Actions.lean("Across", false)
 	end
 end)
 

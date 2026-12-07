@@ -17,8 +17,9 @@ local RoundService = {}
 local rng = Random.new()
 local N = Constants.QUESTIONS_PER_TEST
 local PAGES = math.ceil(N / Constants.QUESTIONS_PER_PAGE)
-local SEAT_ORDER = { 15, 16, 9, 10, 14, 17, 8, 11, 21, 22, 20, 23, 3, 4, 2, 5, 13, 18, 7, 12, 19, 24, 1, 6 }
-local POSES = { Idle = true, Write = true, PhoneAim = true, PhoneLap = true, LeanL = true, LeanR = true }
+-- players fill a pod at a time (middle pods first) so friends end up at the same table
+local SEAT_ORDER = { 5, 7, 6, 8, 17, 19, 18, 20, 1, 3, 2, 4, 9, 11, 10, 12, 13, 15, 14, 16, 21, 23, 22, 24 }
+local POSES = { Idle = true, Write = true, PhoneAim = true, PhoneLap = true, LeanSide = true, LeanAcross = true }
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -31,7 +32,7 @@ local function NO_CATCH(): boolean
 end
 
 -- ---------------------------------------------------------------- state
-local desks: { any } = {}         -- [index] = { model, origin, row, col, player, npc }
+local desks: { any } = {}         -- [index] = { model, origin, beside, across, player, npc }
 local pdata: { [Player]: any } = {}
 local phase = Constants.Phase.Intermission
 local phaseEnds = 0
@@ -311,7 +312,7 @@ local function catch(player: Player)
 	player:SetAttribute("Suspicion", 100)
 	local d = desks[pd.desk]
 	d.model:SetAttribute("Stamp", "F")
-	TeacherService.bust(d.origin.Position + Vector3.new(0, 0, 2.4))
+	TeacherService.bust((d.origin * CFrame.new(0, 0, 2.4)).Position)
 	Remotes.fireAll("GameEvent", "Caught", { userId = player.UserId, name = player.DisplayName, desk = pd.desk, teacher = teacher.name })
 end
 
@@ -322,11 +323,10 @@ local function onPose(player: Player, pose: any)
 	if phase ~= Constants.Phase.Exam or not pd.active then
 		pose = "Idle"
 	end
-	if pose == "LeanL" or pose == "LeanR" then
+	if pose == "LeanSide" or pose == "LeanAcross" then
 		local d = desks[pd.desk]
-		local col = d.col + (if pose == "LeanL" then -1 else 1)
-		if col < 1 or col > Constants.COLS then return end
-		local target = pd.desk + (if pose == "LeanL" then -1 else 1)
+		local target = if pose == "LeanSide" then d.beside else d.across
+		if not target or not desks[target] then return end
 		if pd.pose ~= pose then
 			pd.lean = { target = target, since = now(), limit = rng:NextNumber(Constants.NEIGHBOR_NOTICE_MIN, Constants.NEIGHBOR_NOTICE_MAX) }
 			pd.peekSent = nil
@@ -506,7 +506,7 @@ local function watch(dt: number)
 
 		-- peeking: stream the neighbour's sheet while leaning, and let NPC neighbours notice
 		local lean = pd.lean
-		if lean and (pd.pose == "LeanL" or pd.pose == "LeanR") then
+		if lean and (pd.pose == "LeanSide" or pd.pose == "LeanAcross") then
 			local sheet = neighbourSheet(pd)
 			if sheet then
 				local sig = sheet.form .. sheet.answers .. tostring(sheet.covered)
@@ -744,7 +744,7 @@ function RoundService.init()
 	local deskFolder = workspace:WaitForChild("Classroom"):WaitForChild("Desks")
 	for _, m in deskFolder:GetChildren() do
 		local idx = m:GetAttribute("Index")
-		desks[idx] = { model = m, origin = m:GetPivot(), row = m:GetAttribute("Row"), col = m:GetAttribute("Col"), player = nil, npc = nil }
+		desks[idx] = { model = m, origin = m:GetPivot(), beside = m:GetAttribute("Beside"), across = m:GetAttribute("Across"), player = nil, npc = nil }
 	end
 	for _, d in desks do makeNpc(d) end
 

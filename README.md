@@ -8,13 +8,15 @@ pass by any means you can get away with.
 ## How it plays
 
 Each round is one test: 14 s of intermission, 150 s of exam, 14 s of results. There are 8 questions,
-two per page, in two forms (A and B) so your neighbour's answers are not always yours.
+two per page, in two forms (A and B) so your neighbour's answers are not always yours. Desks sit in pods
+of four, two pairs facing each other, so there is always someone beside you and someone across.
 
 | Key | Action | Risk |
 |---|---|---|
 | W | Look at your paper and click answers | none |
 | F | Phone: photograph the page, then hide it in your lap while it solves (5 s) | high while aiming, medium in your lap |
-| Q / E (hold) | Peek at a neighbour's answer sheet | high; the neighbour may notice and cover up |
+| Q (hold) | Peek at the answer sheet beside you | high; the neighbour may notice and cover up |
+| E (hold) | Peek at the sheet across the table | higher: you are stretched over the desks |
 | G | Throw a paper ball so the teacher goes to investigate | high for a moment |
 | S | Look up and act natural | none |
 

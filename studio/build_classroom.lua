@@ -4,10 +4,13 @@ local Lighting = game:GetService("Lighting")
 local Assets = RS.Assets
 
 local W, D, H = 64, 64, 16            -- room: x -32..32, z -32..32
-local COLS = { -22.5, -13.5, -4.5, 4.5, 13.5, 22.5 }
-local ROWS = { -10, -1, 8, 17 }
-local LANE_X = { -27.5, -18, -9, 0, 9, 18, 27.5 }
-local LANE_Z = { -13.5, -4.5, 4.5, 13.5, 23.5 }
+-- Desks sit in pods of four: two pairs facing each other across the joined tops.
+local POD_X = { -20, 0, 20 }
+local POD_Z = { -5, 13 }
+local DESK_W, DESK_D = 4.0, 2.6
+-- teacher lanes; the grid points that fall inside a pod are skipped
+local LANE_X = { -29.5, -20, -10, 0, 10, 20, 29.5 }
+local LANE_Z = { -14, -5, 4, 13, 23 }
 
 local old = workspace:FindFirstChild("Classroom")
 if old then old:Destroy() end
@@ -121,7 +124,7 @@ for _, x in { -18, 0, 18 } do
 	for _, z in { -16, 0, 16 } do
 		local l = place("CeilingLight", CFrame.new(x, H, z))
 		local sl = Instance.new("SurfaceLight")
-		sl.Face = Enum.NormalId.Bottom; sl.Brightness = 1.1; sl.Range = 34; sl.Angle = 140
+		sl.Face = Enum.NormalId.Bottom; sl.Brightness = 0.55; sl.Range = 30; sl.Angle = 140
 		sl.Color = hex("FFF3DA"); sl.Shadows = false
 		sl.Parent = l.Diffuser
 	end
@@ -132,39 +135,53 @@ local SHELLS = { hex("3F7FD9"), hex("D9483F"), hex("3FA66B"), hex("F2A63A"), hex
 local PACKS = { hex("D9483F"), hex("3F7FD9"), hex("3FA66B"), hex("F2C230"), hex("8A63D2"), hex("F08A3C"), hex("39414A") }
 local rng = Random.new(20261206)
 local idx = 0
-for r, z in ROWS do
-	for c, x in COLS do
-		idx += 1
-		local d = Instance.new("Model"); d.Name = string.format("Desk%02d", idx)
-		local origin = CFrame.new(x, 0, z)
-		place("StudentDesk", origin, d).Name = "DeskMesh"
-		place("StudentChair", origin * CFrame.new(0, 0, 2.45), d, { Seat = SHELLS[(idx % #SHELLS) + 1], Back = SHELLS[(idx % #SHELLS) + 1] }).Name = "ChairMesh"
-		local seat = Instance.new("Seat")
-		seat.Name = "Seat"; seat.Size = Vector3.new(1.8, 0.2, 1.6); seat.Anchored = true
-		seat.CFrame = origin * CFrame.new(0, 1.7, 2.45); seat.Transparency = 1
-		seat.CanCollide = false; seat.CanTouch = false; seat.CanQuery = false
-		seat.TopSurface = Enum.SurfaceType.Smooth
-		seat.Parent = d
-		-- papers are turned a quarter so a SurfaceGui on the top face reads upright from the chair
-		local booklet = part("Booklet", Vector3.new(2.1, 0.04, 1.7), origin * CFrame.new(-0.95, 3.32, 0.12) * CFrame.Angles(0, -math.pi / 2, 0), hex("FBF8EE"), Enum.Material.SmoothPlastic, d)
-		local sheet = part("Sheet", Vector3.new(2.0, 0.03, 1.3), origin * CFrame.new(0.72, 3.315, 0.15) * CFrame.Angles(0, -math.pi / 2, 0), hex("F4F8F4"), Enum.Material.SmoothPlastic, d)
-		booklet.CastShadow = false; sheet.CastShadow = false
-		local pencil = place("Pencil", origin * CFrame.new(1.7, 3.3, 0.2) * yaw(rng:NextNumber(-12, 12)), d)
-		pencil.Name = "Pencil"
-		if rng:NextNumber() < 0.7 then
-			local side = (rng:NextNumber() < 0.5) and -1 or 1
-			place("Backpack", origin * CFrame.new(side * 2.5, 0, 2.6) * yaw(rng:NextNumber(-25, 25)), d, { Main = PACKS[rng:NextInteger(1, #PACKS)], Pocket = PACKS[rng:NextInteger(1, #PACKS)] }).Name = "Backpack"
+local pod = 0
+for _, pz in POD_Z do
+	for _, px in POD_X do
+		pod += 1
+		local base = idx
+		for n, s in { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } } do
+			local sx, sz = s[1], s[2]
+			idx += 1
+			local d = Instance.new("Model"); d.Name = string.format("Desk%02d", idx)
+			-- the student sits on the outside (desk +Z) and faces the pod centre
+			local origin = CFrame.new(px + sx * DESK_D / 2, 0, pz + sz * DESK_W / 2) * yaw(sx * 90)
+			local side = sx * sz      -- which way (desk X) the pod-mate beside you sits
+			place("StudentDesk", origin, d).Name = "DeskMesh"
+			place("StudentChair", origin * CFrame.new(0, 0, 2.45), d, { Seat = SHELLS[(idx % #SHELLS) + 1], Back = SHELLS[(idx % #SHELLS) + 1] }).Name = "ChairMesh"
+			local seat = Instance.new("Seat")
+			seat.Name = "Seat"; seat.Size = Vector3.new(1.8, 0.2, 1.6); seat.Anchored = true
+			seat.CFrame = origin * CFrame.new(0, 1.7, 2.45); seat.Transparency = 1
+			seat.CanCollide = false; seat.CanTouch = false; seat.CanQuery = false
+			seat.TopSurface = Enum.SurfaceType.Smooth
+			seat.Parent = d
+			-- papers are turned a quarter so a SurfaceGui on the top face reads upright from the chair
+			local booklet = part("Booklet", Vector3.new(2.1, 0.04, 1.7), origin * CFrame.new(-0.95, 3.32, 0.12) * CFrame.Angles(0, -math.pi / 2, 0), hex("FBF8EE"), Enum.Material.SmoothPlastic, d)
+			local sheet = part("Sheet", Vector3.new(2.0, 0.03, 1.3), origin * CFrame.new(0.72, 3.315, 0.15) * CFrame.Angles(0, -math.pi / 2, 0), hex("F4F8F4"), Enum.Material.SmoothPlastic, d)
+			booklet.CastShadow = false; sheet.CastShadow = false
+			local pencil = place("Pencil", origin * CFrame.new(1.7, 3.3, 0.2) * yaw(rng:NextNumber(-12, 12)), d)
+			pencil.Name = "Pencil"
+			if rng:NextNumber() < 0.7 then
+				-- bags go on the aisle side so they never sit between pod-mates
+				place("Backpack", origin * CFrame.new(-side * 2.3, 0, 2.7) * yaw(rng:NextNumber(-25, 25)), d, { Main = PACKS[rng:NextInteger(1, #PACKS)], Pocket = PACKS[rng:NextInteger(1, #PACKS)] }).Name = "Backpack"
+			end
+			d.WorldPivot = origin
+			d:SetAttribute("Index", idx); d:SetAttribute("Pod", pod); d:SetAttribute("Side", side)
+			d:SetAttribute("Beside", base + (if n % 2 == 1 then n + 1 else n - 1))
+			d:SetAttribute("Across", base + (if n <= 2 then n + 2 else n - 2))
+			d.Parent = desks
 		end
-		d.WorldPivot = origin
-		d:SetAttribute("Index", idx); d:SetAttribute("Row", r); d:SetAttribute("Col", c)
-		d.Parent = desks
 	end
 	task.wait()
 end
 
 -- ---------------------------------------------------------------- teacher navigation nodes
+local function inPod(x, z)
+	return table.find(POD_X, x) ~= nil and table.find(POD_Z, z) ~= nil
+end
 for i, x in LANE_X do
 	for j, z in LANE_Z do
+		if inPod(x, z) then continue end
 		local p = part(string.format("N_%d_%d", i, j), Vector3.new(1, 0.2, 1), CFrame.new(x, 0.1, z), hex("FF00FF"), nil, nav)
 		p.Transparency = 1; p:SetAttribute("I", i); p:SetAttribute("J", j)
 	end
@@ -185,11 +202,13 @@ room.Parent = workspace
 
 -- ---------------------------------------------------------------- lighting
 local dof = Lighting:FindFirstChildOfClass("DepthOfFieldEffect"); if dof then dof.Enabled = false end
-local bloom = Lighting:FindFirstChildOfClass("BloomEffect"); if bloom then bloom.Intensity = 0.4; bloom.Size = 20; bloom.Threshold = 1.6 end
+local bloom = Lighting:FindFirstChildOfClass("BloomEffect"); if bloom then bloom.Intensity = 0.25; bloom.Size = 18; bloom.Threshold = 2 end
 local atm = Lighting:FindFirstChildOfClass("Atmosphere"); if atm then atm.Density = 0.25; atm.Haze = 0.6 end
-Lighting.Ambient = hex("8E8A84"); Lighting.OutdoorAmbient = hex("9AA0A8"); Lighting.Brightness = 2.2
-Lighting.ClockTime = 9.2; Lighting.GeographicLatitude = 20; Lighting.EnvironmentDiffuseScale = 0.6; Lighting.EnvironmentSpecularScale = 0.5
-Lighting.ExposureCompensation = 0.15; Lighting.GlobalShadows = true
+Lighting.Ambient = hex("6E6C6A"); Lighting.OutdoorAmbient = hex("8A9098"); Lighting.Brightness = 2
+Lighting.ClockTime = 9.2; Lighting.GeographicLatitude = 20; Lighting.EnvironmentDiffuseScale = 0.35; Lighting.EnvironmentSpecularScale = 0.3
+Lighting.ExposureCompensation = -0.35; Lighting.GlobalShadows = true
+local cc = Lighting:FindFirstChild("Grade") or Instance.new("ColorCorrectionEffect")
+cc.Name = "Grade"; cc.Saturation = 0.12; cc.Contrast = 0.08; cc.Brightness = 0; cc.TintColor = hex("FFF8EE"); cc.Parent = Lighting
 
 game:GetService("ChangeHistoryService"):SetWaypoint("Build classroom")
 return string.format("classroom built: %d desks, %d instances", idx, #room:GetDescendants())

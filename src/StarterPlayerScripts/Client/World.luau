@@ -299,7 +299,26 @@ function World.deskByIndex(index: number): Model?
 	return nil
 end
 
+-- While you peek, the classmate you are leaning over turns see-through so an arm never hides the answers.
+local ghosted: Model? = nil
+local function setGhost(desk: Model?)
+	local n = desk and npcs[desk]
+	local model = n and n.model
+	if model == ghosted then return end
+	for _, m in { ghosted, model } do
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") then p.LocalTransparencyModifier = if m == model then 0.72 else 0 end
+		end
+	end
+	ghosted = model
+end
+
 function World.init()
+	State.on("pose", function(pose)
+		local key = if pose == "LeanSide" then "Beside" elseif pose == "LeanAcross" then "Across" else nil
+		local mine = State.deskModel
+		setGhost(if key and mine then World.deskByIndex(mine:GetAttribute(key)) else nil)
+	end)
 	folder = Instance.new("Folder")
 	folder.Name = "LocalWorld"
 	folder.Parent = workspace

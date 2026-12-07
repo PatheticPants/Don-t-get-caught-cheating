@@ -122,19 +122,19 @@ local function build()
 	local bar = Ui.frame({ Size = UDim2.new(1, 0, 0, 84), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -30), BackgroundTransparency = 1, Parent = root }, {
 		Ui.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	buttons.LeanL = actionButton(bar, 1, "Q", "PEEK <", Ui.Blue)
+	buttons.LeanSide = actionButton(bar, 1, "Q", "PEEK SIDE", Ui.Blue)
 	buttons.Write = actionButton(bar, 2, "W", "PAPER", Ui.Green)
 	buttons.Idle = actionButton(bar, 3, "S", "LOOK UP", Ui.Grey)
 	buttons.Phone = actionButton(bar, 4, "F", "PHONE", Ui.Red)
 	buttons.Throw = actionButton(bar, 5, "G", "THROW", Ui.Yellow)
-	buttons.LeanR = actionButton(bar, 6, "E", "PEEK >", Ui.Blue)
+	buttons.LeanAcross = actionButton(bar, 6, "E", "PEEK OVER", Ui.Blue)
 	buttons.Write.button.Activated:Connect(function() Actions.setPose("Write") end)
 	buttons.Idle.button.Activated:Connect(function() Actions.setPose("Idle") end)
 	buttons.Phone.button.Activated:Connect(function()
 		if State.pose == "PhoneAim" then Actions.snap() else Actions.phone() end
 	end)
 	buttons.Throw.button.Activated:Connect(Actions.throw)
-	for name, dir in { LeanL = -1, LeanR = 1 } do
+	for name, dir in { LeanSide = "Side", LeanAcross = "Across" } do
 		local b = buttons[name].button
 		b.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then Actions.lean(dir, true) end
@@ -157,7 +157,7 @@ local function build()
 		Text = "<b><font size=\"24\">HOW TO PASS</font></b>\n\n"
 			.. "<b>W</b>  Look at your paper and click your answers.\n\n"
 			.. "<b>F</b>  Phone: photograph a page, hide the phone, read the answers.\n\n"
-			.. "<b>Q / E</b>  Hold to peek at a neighbour. Kids in glasses know their stuff.\n\n"
+			.. "<b>Q / E</b>  Hold to peek beside you or across your table. Kids in glasses know their stuff.\n\n"
 			.. "<b>G</b>  Throw a paper ball to send the teacher the wrong way.\n\n"
 			.. "<b>S</b>  Look up and act natural when the eye opens.\n\n"
 			.. "<font color=\"#D9483F\"><b>Fill the red bar and you fail.</b></font>  No cheating at all pays double.",
@@ -286,12 +286,12 @@ local function refreshPhase()
 end
 
 local POSE_HINTS = {
-	Idle = "Mouse: look around    W: your paper    F: phone    hold Q / E: peek    G: throw",
+	Idle = "Mouse: look around    W: your paper    F: phone    hold Q: peek beside    hold E: peek across    G: throw",
 	Write = "Click an answer    A / D: turn the page    S: look up",
 	PhoneAim = "Click or Space: take the photo    A / D: turn the page    S: put it away",
 	PhoneLap = "Phone hidden in your lap. F: camera    S: put it away",
-	LeanL = "Peeking... let go of Q before they notice",
-	LeanR = "Peeking... let go of E before they notice",
+	LeanSide = "Peeking beside you... let go of Q before they notice",
+	LeanAcross = "Peeking across the table... let go of E before they notice",
 }
 
 local function step(dt: number)

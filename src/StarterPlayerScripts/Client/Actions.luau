@@ -61,15 +61,12 @@ function Actions.snap()
 	end)
 end
 
-function Actions.lean(dir: number, down: boolean)
-	local pose = if dir < 0 then "LeanL" else "LeanR"
+-- kind: "Side" (the pod-mate beside you) or "Across" (the one facing you)
+function Actions.lean(kind: string, down: boolean)
+	local pose = "Lean" .. kind
 	if down then
 		if not Actions.canAct() or not State.deskModel then return end
-		local col = (State.deskModel:GetAttribute("Col") or 1) + dir
-		if col < 1 or col > Constants.COLS then
-			State.emit("hint", "There is only a wall on that side.")
-			return
-		end
+		if not State.deskModel:GetAttribute(if kind == "Side" then "Beside" else "Across") then return end
 		State.peek = nil
 		Actions.setPose(pose)
 	elseif State.pose == pose then
@@ -96,8 +93,8 @@ function Actions.throw()
 		target = origin + Vector3.new(dir.X, 0, dir.Z).Unit * 26
 	end
 	target = Vector3.new(math.clamp(target.X, -29, 29), 0.3, math.clamp(target.Z, -29, 29))
-	local me = State.deskCF.Position
-	if (Vector3.new(target.X, 0, target.Z) - Vector3.new(me.X, 0, me.Z + 2.4)).Magnitude < 9 then
+	local me = State.deskCF * Vector3.new(0, 0, 2.4)
+	if (Vector3.new(target.X, 0, target.Z) - Vector3.new(me.X, 0, me.Z)).Magnitude < 9 then
 		State.emit("hint", "Too close. Look further away to throw.")
 		return
 	end

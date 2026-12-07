@@ -13,10 +13,8 @@ Constants.QUESTIONS_PER_TEST = 8
 Constants.QUESTIONS_PER_PAGE = 2
 Constants.CHOICES = { "A", "B", "C", "D" }
 
--- Classroom layout (must match studio/build_classroom.lua)
-Constants.COLS = 6
-Constants.ROWS = 4
-Constants.DESK_SPACING_X = 9
+-- Classroom layout: desks sit in pods of four (see studio/build_classroom.lua). Each desk model carries
+-- the attributes Pod, Side (-1/1: which way the pod-mate beside you sits), Beside and Across (desk indexes).
 -- offsets from a desk's pivot (desk space: student sits at +Z and faces -Z)
 Constants.EYE_OFFSET = Vector3.new(0, 4.55, 2.15)
 Constants.HEAD_OFFSET = Vector3.new(0, 4.4, 2.45)      -- where the teacher "sees" a student
@@ -33,8 +31,8 @@ Constants.Pose = {
 	Write = { exposure = 0, range = 0 },
 	PhoneAim = { exposure = 62, range = 1.0 },
 	PhoneLap = { exposure = 26, range = 0.55 },
-	LeanL = { exposure = 46, range = 0.9 },
-	LeanR = { exposure = 46, range = 0.9 },
+	LeanSide = { exposure = 46, range = 0.9 },      -- a glance at the desk beside you
+	LeanAcross = { exposure = 56, range = 1.0 },    -- stretching over the table is harder to miss
 	Throw = { exposure = 55, range = 0.9 },
 	Out = { exposure = 0, range = 0 },
 }

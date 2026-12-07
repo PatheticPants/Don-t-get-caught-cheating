@@ -229,7 +229,7 @@ end
 
 local function showPeek(data)
 	clearPeek()
-	if State.pose ~= "LeanL" and State.pose ~= "LeanR" then return end
+	if State.pose ~= "LeanSide" and State.pose ~= "LeanAcross" then return end
 	local desk
 	for _, d in workspace.Classroom.Desks:GetChildren() do
 		if d:GetAttribute("Index") == data.desk then desk = d end
@@ -237,6 +237,8 @@ local function showPeek(data)
 	if not desk then return end
 	local view = sheetLayout(desk.Sheet, "Peek", false)
 	peekGui = view.gui
+	-- the desk across faces the other way: turn its sheet round so it can be read from here
+	if State.deskModel and State.deskModel:GetAttribute("Across") == data.desk then view.root.Rotation = 180 end
 	view.form.Text = "FORM " .. data.form
 	view.name.Text = "Name: " .. tostring(data.name or "")
 	for i, bubbles in view.rows do
@@ -309,7 +311,7 @@ function DeskView.init()
 	end)
 	State.on("handedIn", renderSheet)
 	State.on("pose", function(pose)
-		if pose ~= "LeanL" and pose ~= "LeanR" then clearPeek() end
+		if pose ~= "LeanSide" and pose ~= "LeanAcross" then clearPeek() end
 	end)
 	State.on("peek", showPeek)
 
