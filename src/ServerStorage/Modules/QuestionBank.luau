@@ -1,6 +1,6 @@
 --!strict
 -- Server only: clients never see this module, only the question text and shuffled choices of their own test.
--- Each entry: { question, correct answer, wrong, wrong, wrong, difficulty 1..3 }
+-- Each entry: { question, correct answer, wrong, wrong, wrong, difficulty 1..4 } (4 = few people know it)
 local QuestionBank = {}
 
 type Entry = { any }
@@ -29,6 +29,22 @@ local BANK: { [string]: { Entry } } = {
 		{ "What unit is electrical resistance measured in?", "Ohms", "Volts", "Amps", "Watts", 3 },
 		{ "Which blood cells fight infection?", "White blood cells", "Red blood cells", "Platelets", "Nerve cells", 3 },
 		{ "What is the speed of light, roughly, in km per second?", "300,000", "30,000", "3,000,000", "150,000", 3 },
+		{ "What is the atomic number of tungsten?", "74", "73", "76", "82", 4 },
+		{ "Which element has the chemical symbol Sb?", "Antimony", "Tin", "Strontium", "Selenium", 4 },
+		{ "What is the SI unit of magnetic flux density?", "Tesla", "Weber", "Henry", "Farad", 4 },
+		{ "What is the most abundant metal in Earth's crust?", "Aluminium", "Iron", "Calcium", "Magnesium", 4 },
+		{ "Which organelle builds proteins from messenger RNA?", "Ribosome", "Lysosome", "Golgi apparatus", "Centriole", 4 },
+		{ "Absolute zero is how many degrees Celsius?", "-273.15", "-459.67", "-373.15", "-100", 4 },
+		{ "Which particle carries the electromagnetic force?", "Photon", "Gluon", "Graviton", "W boson", 4 },
+		{ "How many chromosomes are in a normal human body cell?", "46", "23", "44", "48", 4 },
+		{ "Which planet has moons called Phobos and Deimos?", "Mars", "Jupiter", "Saturn", "Neptune", 4 },
+		{ "What is the hardness of quartz on the Mohs scale?", "7", "5", "6", "8", 4 },
+		{ "Avogadro's number is roughly which of these?", "6.02 x 10^23", "6.63 x 10^-34", "3.00 x 10^8", "1.60 x 10^-19", 4 },
+		{ "Which scientist proposed the uncertainty principle?", "Werner Heisenberg", "Erwin Schrodinger", "Niels Bohr", "Max Planck", 4 },
+		{ "What is the largest moon of Saturn?", "Titan", "Ganymede", "Triton", "Rhea", 4 },
+		{ "Besides mercury, which element is a liquid at room temperature?", "Bromine", "Iodine", "Chlorine", "Sulfur", 4 },
+		{ "Which noble gas comes right after helium in the periodic table?", "Neon", "Argon", "Krypton", "Xenon", 4 },
+		{ "Sunlight takes about how long to reach Earth?", "8 minutes", "8 seconds", "1 minute", "45 minutes", 4 },
 	},
 	History = {
 		{ "Who was the first President of the United States?", "George Washington", "Abraham Lincoln", "Thomas Jefferson", "John Adams", 1 },
@@ -53,6 +69,22 @@ local BANK: { [string]: { Entry } } = {
 		{ "Which war was fought between the north and south of the USA?", "Civil War", "Revolutionary War", "War of 1812", "Korean War", 3 },
 		{ "The printing press was invented by whom, around 1440?", "Johannes Gutenberg", "Isaac Newton", "Galileo Galilei", "Martin Luther", 3 },
 		{ "Which civilisation built Machu Picchu?", "Inca", "Aztec", "Maya", "Olmec", 3 },
+		{ "In what year did the Western Roman Empire fall?", "476", "410", "395", "527", 4 },
+		{ "Who was the first emperor of a unified China?", "Qin Shi Huang", "Kublai Khan", "Sun Yat-sen", "Emperor Wu of Han", 4 },
+		{ "The Peace of Westphalia in 1648 ended which war?", "Thirty Years' War", "Hundred Years' War", "Seven Years' War", "Wars of the Roses", 4 },
+		{ "In what year was Magna Carta sealed?", "1215", "1066", "1348", "1415", 4 },
+		{ "In what year was the Berlin Wall built?", "1961", "1949", "1953", "1989", 4 },
+		{ "Who was Britain's Prime Minister when World War II began?", "Neville Chamberlain", "Winston Churchill", "Stanley Baldwin", "Clement Attlee", 4 },
+		{ "Who was the last tsar of Russia?", "Nicholas II", "Alexander III", "Peter III", "Ivan VI", 4 },
+		{ "In what year did the French Revolution begin?", "1789", "1776", "1799", "1815", 4 },
+		{ "Suleiman the Magnificent ruled which empire?", "Ottoman", "Mughal", "Safavid", "Byzantine", 4 },
+		{ "The Meiji Restoration of 1868 happened in which country?", "Japan", "China", "Korea", "Thailand", 4 },
+		{ "Who wrote the Ninety-five Theses in 1517?", "Martin Luther", "John Calvin", "Erasmus", "Thomas More", 4 },
+		{ "Which war was ended by the Treaty of Ghent?", "War of 1812", "American Revolution", "Crimean War", "Boer War", 4 },
+		{ "Which Roman emperor legalised Christianity with the Edict of Milan?", "Constantine", "Nero", "Augustus", "Diocletian", 4 },
+		{ "In what year did the Soviet Union dissolve?", "1991", "1989", "1985", "1993", 4 },
+		{ "Which ancient wonder stood at Halicarnassus?", "The Mausoleum", "The Colossus", "The Temple of Artemis", "The Lighthouse", 4 },
+		{ "Whose expedition completed the first voyage around the world?", "Ferdinand Magellan", "Francis Drake", "Vasco da Gama", "James Cook", 4 },
 	},
 	Geography = {
 		{ "What is the largest ocean on Earth?", "Pacific", "Atlantic", "Indian", "Arctic", 1 },
@@ -77,6 +109,22 @@ local BANK: { [string]: { Entry } } = {
 		{ "Mount Kilimanjaro is in which country?", "Tanzania", "Kenya", "Uganda", "Ethiopia", 3 },
 		{ "What is the capital of New Zealand?", "Wellington", "Auckland", "Christchurch", "Hamilton", 3 },
 		{ "Which strait separates Europe and Africa?", "Gibraltar", "Bering", "Hormuz", "Dover", 3 },
+		{ "What is the capital of Kazakhstan?", "Astana", "Almaty", "Tashkent", "Bishkek", 4 },
+		{ "Counting overseas territories, which country spans the most time zones?", "France", "Russia", "United States", "China", 4 },
+		{ "What is the smallest country on the African mainland?", "The Gambia", "Djibouti", "Eswatini", "Rwanda", 4 },
+		{ "What is the capital of Myanmar?", "Naypyidaw", "Yangon", "Mandalay", "Vientiane", 4 },
+		{ "What is the deepest lake in the world?", "Lake Baikal", "Lake Tanganyika", "Caspian Sea", "Lake Superior", 4 },
+		{ "Mount Kilimanjaro is in which country?", "Tanzania", "Kenya", "Uganda", "Ethiopia", 4 },
+		{ "Which country has the longest coastline?", "Canada", "Russia", "Indonesia", "Norway", 4 },
+		{ "Which sea has no coastline at all?", "Sargasso Sea", "Dead Sea", "Aral Sea", "Coral Sea", 4 },
+		{ "What is the capital of Bhutan?", "Thimphu", "Kathmandu", "Dhaka", "Paro", 4 },
+		{ "Which country used to be called Upper Volta?", "Burkina Faso", "Benin", "Ghana", "Zimbabwe", 4 },
+		{ "The Atacama Desert lies mostly in which country?", "Chile", "Peru", "Argentina", "Bolivia", 4 },
+		{ "What is the highest mountain in South America?", "Aconcagua", "Chimborazo", "Huascaran", "Cotopaxi", 4 },
+		{ "What is the largest island in the Mediterranean Sea?", "Sicily", "Sardinia", "Cyprus", "Crete", 4 },
+		{ "What is the capital of Mongolia?", "Ulaanbaatar", "Astana", "Bishkek", "Lhasa", 4 },
+		{ "What is the capital of New Zealand?", "Wellington", "Auckland", "Christchurch", "Canberra", 4 },
+		{ "Lake Titicaca lies on the border of Peru and which country?", "Bolivia", "Chile", "Ecuador", "Brazil", 4 },
 	},
 	Maths = {
 		{ "What is 7 x 8?", "56", "54", "64", "48", 1 },
@@ -101,6 +149,22 @@ local BANK: { [string]: { Entry } } = {
 		{ "What is 144 divided by 16?", "9", "8", "12", "7", 3 },
 		{ "If a train goes 60 km in 45 minutes, what is its speed in km/h?", "80", "75", "90", "45", 3 },
 		{ "What is the sum of the first ten whole numbers, 1 to 10?", "55", "45", "50", "60", 3 },
+		{ "What is 17 x 23?", "391", "381", "401", "371", 4 },
+		{ "What is the square root of 729?", "27", "23", "29", "33", 4 },
+		{ "What is 13 cubed?", "2197", "2187", "2209", "1728", 4 },
+		{ "What do the interior angles of a hexagon add up to?", "720 degrees", "540 degrees", "600 degrees", "900 degrees", 4 },
+		{ "What is the next prime number after 89?", "97", "91", "93", "95", 4 },
+		{ "What is 2 to the power of 12?", "4096", "2048", "1024", "8192", 4 },
+		{ "What is the sum of the whole numbers from 1 to 20?", "210", "190", "200", "220", 4 },
+		{ "How many faces does an icosahedron have?", "20", "12", "8", "30", 4 },
+		{ "What is 7 factorial?", "5040", "720", "40320", "2520", 4 },
+		{ "A right triangle has legs of 9 and 40. How long is the hypotenuse?", "41", "39", "43", "49", 4 },
+		{ "What is 1001 divided by 7?", "143", "133", "147", "153", 4 },
+		{ "What is the log base 10 of 0.001?", "-3", "3", "-2", "0.3", 4 },
+		{ "Which year is MCMXCIV in Roman numerals?", "1994", "1996", "1984", "2094", 4 },
+		{ "What is 45 squared?", "2025", "2015", "2125", "1925", 4 },
+		{ "How many seconds are in one day?", "86,400", "84,600", "68,400", "86,000", 4 },
+		{ "What is the derivative of x cubed?", "3x squared", "x squared", "3x", "x to the fourth over 4", 4 },
 	},
 	Language = {
 		{ "Which word is a noun?", "Castle", "Quickly", "Sang", "Bright", 1 },
@@ -125,6 +189,22 @@ local BANK: { [string]: { Entry } } = {
 		{ "Which word is spelled correctly?", "Embarrass", "Embarass", "Embaras", "Emberrass", 3 },
 		{ "'Peter Piper picked a peck' is an example of what?", "Alliteration", "Simile", "Irony", "Metaphor", 3 },
 		{ "What is the term for two opposite words together, like 'deafening silence'?", "Oxymoron", "Synonym", "Homophone", "Acronym", 3 },
+		{ "Which word means the same as 'ephemeral'?", "Fleeting", "Eternal", "Heavy", "Sacred", 4 },
+		{ "Who wrote 'One Hundred Years of Solitude'?", "Gabriel Garcia Marquez", "Jorge Luis Borges", "Pablo Neruda", "Isabel Allende", 4 },
+		{ "Which of these is spelled correctly?", "Accommodate", "Acommodate", "Accomodate", "Acomodate", 4 },
+		{ "Who wrote 'Crime and Punishment'?", "Fyodor Dostoevsky", "Leo Tolstoy", "Anton Chekhov", "Ivan Turgenev", 4 },
+		{ "What is an oxymoron?", "Two contradictory words used together", "A deliberate exaggeration", "A repeated first sound", "A comparison using 'like'", 4 },
+		{ "Which word means a fear of open or crowded places?", "Agoraphobia", "Acrophobia", "Arachnophobia", "Claustrophobia", 4 },
+		{ "Which Shakespeare play has a villain called Iago?", "Othello", "Macbeth", "Hamlet", "King Lear", 4 },
+		{ "What does 'ubiquitous' mean?", "Found everywhere", "Very rare", "Extremely old", "Easily broken", 4 },
+		{ "Who wrote the epic poem 'Paradise Lost'?", "John Milton", "Dante Alighieri", "William Blake", "Geoffrey Chaucer", 4 },
+		{ "Which spelling is correct?", "Conscientious", "Consciencious", "Concientious", "Conscientous", 4 },
+		{ "What is the past participle of 'swim'?", "Swum", "Swam", "Swimmed", "Swimming", 4 },
+		{ "How many lines does a traditional sonnet have?", "14", "12", "10", "16", 4 },
+		{ "Which word is the opposite of 'benevolent'?", "Malevolent", "Generous", "Beneficial", "Obedient", 4 },
+		{ "Which novel opens with the line 'Call me Ishmael'?", "Moby-Dick", "Robinson Crusoe", "Treasure Island", "Heart of Darkness", 4 },
+		{ "What is the plural of 'criterion'?", "Criteria", "Criterions", "Criterias", "Criterium", 4 },
+		{ "Which language has the most native speakers?", "Mandarin Chinese", "English", "Spanish", "Hindi", 4 },
 	},
 }
 
@@ -160,11 +240,11 @@ function QuestionBank.draw(subject: string, count: number, rng: Random): { Quest
 		local j = rng:NextInteger(1, i)
 		pool[i], pool[j] = pool[j], pool[i]
 	end
-	-- target mix by difficulty: 2 easy, 3 medium, rest hard
-	local want = { [1] = 2, [2] = 3, [3] = math.max(0, count - 5) }
+	-- target mix by difficulty: two that a well-read student gets, the rest are ones few people know
+	local want = { [1] = 0, [2] = 0, [3] = 2, [4] = math.max(0, count - 2) }
 	local picked: { Question } = {}
 	local used = {}
-	for diff = 1, 3 do
+	for diff = 1, 4 do
 		for idx, item in pool do
 			if want[diff] <= 0 then break end
 			if not used[idx] and item.e[6] == diff then

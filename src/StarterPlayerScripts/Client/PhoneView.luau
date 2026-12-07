@@ -121,7 +121,7 @@ local function render()
 	local readyAt = player:GetAttribute("PhoneReadyAt") or 0
 	if readyAt > 0 then
 		local left = readyAt - State.now()
-		local total = Constants.PHONE_PROCESS_TIME
+		local total = player:GetAttribute("PhoneTotal") or Constants.PHONE_PROCESS_TIME
 		bar.Visible = true
 		barFill.Size = UDim2.fromScale(math.clamp(1 - left / total, 0, 1), 1)
 		appBody.Text = if left > 0 then "Solving your photo...\n\n<font size=\"22\">Keep the phone hidden</font>" else "Done!"

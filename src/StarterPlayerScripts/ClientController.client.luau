@@ -125,6 +125,7 @@ local BARKS = {
 	Begin = { "You may begin.", "Eyes down. Begin.", "Start writing!" },
 	EyesOnPaper = { "Eyes on your own paper!", "I am watching you.", "Something funny over there?" },
 	PencilsDown = { "Pencils down!", "Time is up.", "Stop writing!" },
+	StepOut = { "Back in a moment. No funny business.", "One minute. Keep working.", "I will be right outside." },
 }
 
 Remotes.GameEvent.OnClientEvent:Connect(function(name, data)
@@ -132,6 +133,9 @@ Remotes.GameEvent.OnClientEvent:Connect(function(name, data)
 	if name == "Bark" then
 		local lines = BARKS[data.line]
 		if lines then World.say(lines[math.random(1, #lines)], 2.8) end
+		if data.line == "StepOut" then
+			Hud.hint("The teacher has stepped out of the room...", 4)
+		end
 		if data.line == "EyesOnPaper" then
 			Audio.play("Warn")
 			if data.desk == State.desk then
@@ -167,6 +171,15 @@ Remotes.GameEvent.OnClientEvent:Connect(function(name, data)
 		if data.by == player.UserId then
 			Hud.banner("THEY NOTICED!", Color3.fromHex("F2C230"), 1.6)
 			CameraRig.shake(0.5)
+		end
+	elseif name == "Snitch" then
+		Audio.play("Hey")
+		if data.by == player.UserId then
+			Hud.banner(`{data.name} TOLD ON YOU!`, Color3.fromHex("FF8A7A"), 2.2)
+			Hud.hint("Look innocent. The teacher is coming over.", 4)
+			CameraRig.shake(0.8)
+		else
+			Hud.hint(`{data.name} put a hand up. Someone is in trouble.`, 3)
 		end
 	elseif name == "Purchase" then
 		if data.ok then
@@ -246,25 +259,5 @@ end
 Remotes.Ready:FireServer()
 -- ask again shortly in case the first state was sent before the desk was assigned
 task.delay(2, function()
-	if not State.desk then -- Studio only: lets a test script drive this client's actions (a BindableEvent never leaves this machine)
-if game:GetService("RunService"):IsStudio() then
-	local debug = Instance.new("BindableEvent")
-	debug.Name = "DgccDebug"
-	debug.Event:Connect(function(name, ...)
-		if name == "lookTeacher" then
-			local untilT = os.clock() + ((...) or 4)
-			while os.clock() < untilT do
-				CameraRig.lookAtPoint = World.teacherHead()
-				task.wait()
-			end
-			CameraRig.lookAtPoint = nil
-		elseif type(Actions[name]) == "function" then
-			Actions[name](...)
-		end
-	end)
-	debug.Parent = ReplicatedStorage
-end
-
-Remotes.Ready:FireServer() end
+	if not State.desk then Remotes.Ready:FireServer() end
 end)
-print("[DGCC] client ready")

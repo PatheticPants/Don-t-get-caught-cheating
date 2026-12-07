@@ -58,7 +58,7 @@ end
 -- Drives the eye on the HUD so you get a moment of warning as she turns or walks up.
 function World.awareness(target: Vector3): number
 	local s = teacher.state
-	if not s or s.Mode == "Idle" then return 0 end
+	if not s or s.Mode == "Idle" or s.Mode == "Away" then return 0 end
 	local pos, yaw, head = TeacherMath.pose(s, State.now())
 	local to = Vector3.new(target.X - pos.X, 0, target.Z - pos.Z)
 	local diff = math.abs(TeacherMath.angleDiff(yaw + head, TeacherMath.yawOf(to)))
@@ -136,7 +136,7 @@ local function updateTeacher()
 	CharacterBuilder.setPose(m, pose)
 
 	-- vision cone on the floor
-	local show = s.Mode ~= "Idle" and State.phase == Constants.Phase.Exam
+	local show = s.Mode ~= "Idle" and s.Mode ~= "Away" and State.phase == Constants.Phase.Exam
 	if show then
 		local h = math.min(rad(s.Fov) / 2, rad(80))
 		local sz = s.Range * (1 + math.cos(h) / 0.819) / 2

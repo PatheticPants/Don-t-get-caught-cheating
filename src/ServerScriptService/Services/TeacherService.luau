@@ -24,6 +24,9 @@ local patrolling = false
 local nextBoardAt = 0
 local busyUntil = 0           -- no new noise reactions before this
 local hotspot: (() -> Vector3?)? = nil
+local steppedOut = 0          -- times she has left the room this exam
+local patrolStart = 0
+TeacherService.onBark = nil :: ((string) -> ())?
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -168,6 +171,16 @@ end
 
 local CLASS_CENTRE = Vector3.new(0, 0, 4)
 
+-- someone knocks: she steps out of the door, and sometimes pops straight back in
+local function queueStepOut()
+	steppedOut += 1
+	queuePathTo("S_Door")
+	table.insert(queue, { kind = "bark", line = "StepOut" })
+	local away = if rng:NextNumber() < def.fakeOut then rng:NextNumber(2.5, 4) else rng:NextNumber(7, 11)
+	table.insert(queue, { kind = "stand", mode = "Away", dur = away, yaw = -math.pi / 2, headAmp = 0, turn = 0.5 })
+	table.insert(queue, { kind = "stand", mode = "Scan", dur = 2.6, yaw = math.pi / 2, headAmp = 55, headPeriod = 1.7, turn = 0.25, alert = 1 })
+end
+
 local function plan()
 	local t = now()
 	if t >= nextBoardAt then
@@ -187,6 +200,10 @@ local function plan()
 			queuePathTo("S_Desk")
 			table.insert(queue, { kind = "stand", mode = "Desk", dur = rng:NextNumber(5, 7.5), yaw = math.pi, headAmp = 10, rangeMul = 0.5 })
 		end
+		return
+	end
+	if steppedOut < 1 and t - patrolStart > 20 and rng:NextNumber() < (def.stepOut or 0) then
+		queueStepOut()
 		return
 	end
 	local target: string
@@ -217,7 +234,9 @@ local function step()
 	if #queue == 0 then plan() end
 	local a = table.remove(queue, 1)
 	if not a then return end
-	if a.kind == "walk" then
+	if a.kind == "bark" then
+		if TeacherService.onBark then TeacherService.onBark(a.line) end
+	elseif a.kind == "walk" then
 		startWalk(a.to, a.speed, a.alert)
 	else
 		startStand(a)
@@ -256,6 +275,8 @@ function TeacherService.startPatrol()
 	segEnd = 0
 	nextBoardAt = now() + def.boardEvery * rng:NextNumber(0.5, 1.0)
 	busyUntil = 0
+	steppedOut = 0
+	patrolStart = now()
 end
 
 -- end of exam: walk back to the front and face the class
@@ -268,7 +289,7 @@ function TeacherService.stopPatrol()
 end
 
 function TeacherService.sees(target: Vector3, rangeScale: number): (boolean, number)
-	if state.Mode == "Idle" then return false, 999 end
+	if state.Mode == "Idle" or state.Mode == "Away" then return false, 999 end
 	return TeacherMath.sees(state, now(), target, rangeScale, Constants.CLOSE_RANGE)
 end
 
@@ -283,7 +304,7 @@ end
 -- A sound at pos. She turns to stare at it if it is close enough, after her reaction time.
 function TeacherService.noise(pos: Vector3, radiusMul: number, stare: number?): boolean
 	local t = now()
-	if state.Mode == "Bust" or state.Mode == "Idle" or t < busyUntil then return false end
+	if state.Mode == "Bust" or state.Mode == "Idle" or state.Mode == "Away" or t < busyUntil then return false end
 	local tp = current()
 	if (tp - Vector3.new(pos.X, 0, pos.Z)).Magnitude > def.hearing * radiusMul then return false end
 	local dur = stare or def.stare
@@ -304,6 +325,25 @@ function TeacherService.distract(pos: Vector3)
 	queuePathTo(nearestNode(flat, true), 1.25, 1)
 	table.insert(queue, { kind = "stand", mode = "Inspect", dur = Constants.BALL_DISTRACT_TIME, lookAt = flat, headAmp = 25, headPeriod = 2, alert = 1, fov = 60, rangeMul = 0.6 })
 	busyUntil = now() + Constants.BALL_DISTRACT_TIME
+	segEnd = 0
+end
+
+-- Studio tests only: make her step out now.
+function TeacherService.stepOutNow()
+	if state.Mode == "Bust" or state.Mode == "Idle" then return end
+	clearQueue()
+	queueStepOut()
+	segEnd = 0
+end
+
+-- A classmate told on somebody: come over and stand watching that table for a while.
+function TeacherService.investigate(pos: Vector3, stare: number)
+	if state.Mode == "Bust" or state.Mode == "Idle" then return end
+	clearQueue()
+	local flat = Vector3.new(pos.X, 0, pos.Z)
+	queuePathTo(nearestNode(flat, true), 1.5, 1)
+	table.insert(queue, { kind = "stand", mode = "Alert", dur = stare, lookAt = flat, headAmp = 6, headPeriod = 1.4, turn = 0.25, alert = 1, fov = math.min(def.fov, 60), rangeMul = 1.25 })
+	busyUntil = now() + stare + 3
 	segEnd = 0
 end
 

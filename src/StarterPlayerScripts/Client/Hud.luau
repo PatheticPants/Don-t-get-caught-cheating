@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local MarketplaceService = game:GetService("MarketplaceService")
 
 local Constants = require(ReplicatedStorage.Shared.Constants)
 local State = require(script.Parent.ClientState)
@@ -146,26 +147,38 @@ local function build()
 	buttons.bar = bar
 
 	-- between tests: who is next, how to play, shop
-	interPanel = Ui.frame({ Size = UDim2.fromOffset(880, 500), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), BackgroundColor3 = Ui.Paper, Visible = false, Parent = root }, { Ui.corner(22), Ui.stroke(5) })
+	interPanel = Ui.frame({ Size = UDim2.fromOffset(880, 566), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), BackgroundColor3 = Ui.Paper, Visible = false, Parent = root }, { Ui.corner(22), Ui.stroke(5) })
 	interTitle = Ui.label({ Size = UDim2.new(1, -60, 0, 50), Position = UDim2.fromOffset(30, 18), Text = "NEXT TEST", Font = Ui.Title, TextSize = 40, TextXAlignment = Enum.TextXAlignment.Left, Parent = interPanel })
 	interCount = Ui.label({ Size = UDim2.fromOffset(200, 50), Position = UDim2.new(1, -230, 0, 18), Text = "", Font = Ui.Title, TextSize = 40, TextColor3 = Ui.Red, TextXAlignment = Enum.TextXAlignment.Right, Parent = interPanel })
 	interTeacher = Ui.label({ Size = UDim2.new(1, -60, 0, 30), Position = UDim2.fromOffset(30, 68), Text = "", TextSize = 22, TextColor3 = Ui.Graphite, TextXAlignment = Enum.TextXAlignment.Left, Parent = interPanel })
 	Ui.frame({ Size = UDim2.new(1, -60, 0, 4), Position = UDim2.fromOffset(30, 106), BackgroundColor3 = Ui.Ink, Parent = interPanel })
 	howTo = Ui.label({
-		Size = UDim2.fromOffset(380, 366), Position = UDim2.fromOffset(30, 120), TextSize = 18, Font = Ui.Body, RichText = true, TextWrapped = true,
+		Size = UDim2.fromOffset(380, 432), Position = UDim2.fromOffset(30, 120), TextSize = 18, Font = Ui.Body, RichText = true, TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Parent = interPanel,
 		Text = "<b><font size=\"24\">HOW TO PASS</font></b>\n\n"
 			.. "<b>W</b>  Look at your paper and click your answers.\n\n"
 			.. "<b>F</b>  Phone: photograph a page, hide the phone, read the answers.\n\n"
-			.. "<b>Q / E</b>  Hold to peek beside you or across your table. Kids in glasses know their stuff.\n\n"
+			.. "<b>Q / E</b>  Hold to peek beside you or across your table. Kids in glasses know their stuff. Kids in a tie tell the teacher.\n\n"
 			.. "<b>G</b>  Throw a paper ball to send the teacher the wrong way.\n\n"
 			.. "<b>S</b>  Look up and act natural when the eye opens.\n\n"
 			.. "<font color=\"#D9483F\"><b>Fill the red bar and you fail.</b></font>  No cheating at all pays double.",
 	})
 	Ui.label({ Size = UDim2.fromOffset(410, 30), Position = UDim2.fromOffset(440, 118), Text = "SCHOOL SHOP", Font = Ui.Title, TextSize = 24, TextXAlignment = Enum.TextXAlignment.Left, Parent = interPanel })
-	shopList = Ui.frame({ Size = UDim2.fromOffset(410, 300), Position = UDim2.fromOffset(440, 152), BackgroundTransparency = 1, Parent = interPanel }, {
+	shopList = Ui.frame({ Size = UDim2.fromOffset(410, 366), Position = UDim2.fromOffset(440, 152), BackgroundTransparency = 1, Parent = interPanel }, {
 		Ui.new("UIListLayout", { Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
+	for key, pass in Constants.GamePasses do
+		if pass.id <= 0 then continue end
+		local row = Ui.frame({ Name = "Pass_" .. key, Size = UDim2.new(1, 0, 0, 54), LayoutOrder = 0, BackgroundColor3 = Ui.Blue, Parent = shopList }, { Ui.corner(10) })
+		Ui.label({ Size = UDim2.new(1, -130, 0, 24), Position = UDim2.fromOffset(12, 5), Text = pass.name, TextSize = 19, TextColor3 = WHITE, TextXAlignment = Enum.TextXAlignment.Left, Parent = row })
+		Ui.label({ Size = UDim2.new(1, -130, 0, 22), Position = UDim2.fromOffset(12, 28), Text = pass.desc, Font = Ui.Body, TextSize = 13, TextColor3 = WHITE, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = row })
+		local buy = Ui.button({ Name = "Buy", Size = UDim2.fromOffset(104, 38), Position = UDim2.new(1, -112, 0, 8), Text = `R$ {pass.price}`, Font = Ui.Title, TextSize = 20, BackgroundColor3 = WHITE, Parent = row }, { Ui.corner(10), Ui.stroke(2.5) })
+		buy.Activated:Connect(function()
+			if State.profile.passes and State.profile.passes[key] then return end
+			Audio.play("Click")
+			MarketplaceService:PromptGamePassPurchase(player, pass.id)
+		end)
+	end
 	for i, u in Constants.Upgrades do
 		local row = Ui.frame({ Name = u.id, Size = UDim2.new(1, 0, 0, 54), LayoutOrder = i, BackgroundColor3 = Ui.PaperDark, Parent = shopList }, { Ui.corner(10) })
 		Ui.label({ Size = UDim2.new(1, -130, 0, 24), Position = UDim2.fromOffset(12, 5), Text = u.name, TextSize = 19, TextXAlignment = Enum.TextXAlignment.Left, Parent = row })
@@ -198,6 +211,15 @@ local GRADE_COLORS = { ["A+"] = Ui.Green, A = Ui.Green, B = Ui.Blue, C = Color3.
 local function refreshShop()
 	local p = State.profile
 	coinLabel.Text = tostring(p.coins or 0)
+	for key, pass in Constants.GamePasses do
+		local row = shopList:FindFirstChild("Pass_" .. key)
+		if row then
+			local has = p.passes ~= nil and p.passes[key] == true
+			row.Buy.Text = if has then "OWNED" else `R$ {pass.price}`
+			row.Buy.BackgroundColor3 = if has then Ui.Green else WHITE
+			row.Buy.TextColor3 = if has then WHITE else Ui.Ink
+		end
+	end
 	for _, u in Constants.Upgrades do
 		local row = shopList:FindFirstChild(u.id)
 		if row then

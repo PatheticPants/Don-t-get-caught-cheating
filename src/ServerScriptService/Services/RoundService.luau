@@ -11,6 +11,7 @@ local QuestionBank = require(ServerStorage.Modules.QuestionBank)
 local Remotes = require(script.Parent.Remotes)
 local DataService = require(script.Parent.DataService)
 local TeacherService = require(script.Parent.TeacherService)
+local PassService = require(script.Parent.PassService)
 
 local RoundService = {}
 
@@ -65,10 +66,10 @@ local HAIRS = { "Hair_Short", "Hair_Spiky", "Hair_Bob", "Hair_Pony", "Hair_Curly
 local HAIR_COLORS = { "5A3A22", "2A2118", "8A3B1E", "E0B040", "1E1F24", "6B4A2B" }
 -- archetypes: how good they are, and how fast they work. Aces wear glasses: a tell worth learning.
 local ARCHETYPES = {
-	{ id = "Ace", accuracy = 0.94, pace = 0.55, weight = 3 },
-	{ id = "Solid", accuracy = 0.72, pace = 0.75, weight = 6 },
-	{ id = "Guesser", accuracy = 0.36, pace = 0.9, weight = 5 },
-	{ id = "Sleeper", accuracy = 0.3, pace = 1.3, weight = 2 },
+	{ id = "Ace", accuracy = 0.9, pace = 0.55, weight = 2 },
+	{ id = "Solid", accuracy = 0.6, pace = 0.75, weight = 6 },
+	{ id = "Guesser", accuracy = 0.3, pace = 0.9, weight = 6 },
+	{ id = "Sleeper", accuracy = 0.25, pace = 1.3, weight = 2 },
 }
 
 local NAMES = {
@@ -111,11 +112,18 @@ local function makeNpc(d)
 	if rng:NextNumber() < 0.12 then
 		look.Hair = nil; look.Acc = { "Cap" }; look.CapColor = pick(SHIRTS)
 	end
+	-- the teacher's pet dresses the part: collar and tie
+	local snitch = rng:NextNumber() < Constants.SNITCH_CHANCE
+	if snitch then
+		table.insert(look.Acc, "Collar"); table.insert(look.Acc, "Tie")
+		look.Shirt = "F4F2EC"
+	end
 	d.npc = {
+		snitch = snitch,
 		name = freshName(), look = look, arch = arch, form = if rng:NextNumber() < 0.5 then "A" else "B",
 		answers = table.create(N, 0), filled = 0, nextFill = math.huge, coverUntil = 0, plan = {},
 	}
-	d.model:SetAttribute("Npc", HttpService:JSONEncode({ look = look, arch = arch.id, name = d.npc.name }))
+	d.model:SetAttribute("Npc", HttpService:JSONEncode({ look = look, arch = arch.id, name = d.npc.name, snitch = snitch }))
 	d.model:SetAttribute("Form", d.npc.form)
 	d.model:SetAttribute("Filled", 0)
 	d.model:SetAttribute("Cover", false)
@@ -223,6 +231,7 @@ end
 local function resetForRound(player: Player, active: boolean)
 	local pd = pdata[player]
 	pd.active = active
+	pd.round = roundNo
 	pd.form = if rng:NextNumber() < 0.5 then "A" else "B"
 	pd.answers = table.create(N, 0)
 	pd.pose = "Idle"
@@ -289,7 +298,7 @@ end
 local function sendProfile(player: Player)
 	local d = DataService.get(player)
 	if d then
-		Remotes.fire("Profile", player, { coins = d.coins, upgrades = d.upgrades, stats = d.stats })
+		Remotes.fire("Profile", player, { coins = d.coins, upgrades = d.upgrades, stats = d.stats, passes = PassService.list(player) })
 		local ls = player:FindFirstChild("leaderstats")
 		if ls then
 			ls.Coins.Value = d.coins
@@ -366,8 +375,11 @@ local function onSnap(player: Player, page: any)
 	pd.photos -= 1
 	pd.lastSnap = t
 	pd.cheated = true
-	local process = Constants.PHONE_PROCESS_TIME * (if DataService.hasUpgrade(player, "FastData") then 0.5 else 1)
+	local process = Constants.PHONE_PROCESS_TIME
+	if DataService.hasUpgrade(player, "FastData") then process *= Constants.PHONE_FASTDATA_MUL end
+	if PassService.owns(player, "FastPhone") then process *= Constants.PHONE_PASS_MUL end
 	pd.pending = { page = page, readyAt = t + process }
+	player:SetAttribute("PhoneTotal", process)
 	player:SetAttribute("Photos", pd.photos)
 	player:SetAttribute("PhoneReadyAt", pd.pending.readyAt)
 	local d = desks[pd.desk]
@@ -516,12 +528,21 @@ local function watch(dt: number)
 				end
 			end
 			local nd = desks[lean.target]
-			if nd and nd.npc and nd.npc.coverUntil == 0 and t - lean.since > lean.limit then
+			local snitch = nd and nd.npc and nd.npc.snitch
+			local limit = lean.limit * (if snitch then Constants.SNITCH_NOTICE_MUL else 1)
+			if nd and nd.npc and nd.npc.coverUntil == 0 and t - lean.since > limit then
 				nd.npc.coverUntil = t + Constants.NEIGHBOR_COVER_TIME
 				nd.model:SetAttribute("Cover", true)
-				pd.suspicion = math.min(Constants.SUSPICION_MAX - 1, pd.suspicion + 12)
-				Remotes.fireAll("GameEvent", "NeighbourNoticed", { desk = lean.target, by = player.UserId })
-				TeacherService.noise(deskHead(nd), 1.2)
+				if snitch then
+					-- the teacher's pet puts a hand up: she comes over and watches your table
+					pd.suspicion = math.min(Constants.SUSPICION_MAX - 1, pd.suspicion + Constants.SNITCH_SUSPICION)
+					Remotes.fireAll("GameEvent", "Snitch", { desk = lean.target, by = player.UserId, name = nd.npc.name })
+					TeacherService.investigate(deskHead(d), Constants.SNITCH_STARE)
+				else
+					pd.suspicion = math.min(Constants.SUSPICION_MAX - 1, pd.suspicion + 12)
+					Remotes.fireAll("GameEvent", "NeighbourNoticed", { desk = lean.target, by = player.UserId })
+					TeacherService.noise(deskHead(nd), 1.2)
+				end
 			end
 		end
 	end
@@ -749,6 +770,13 @@ function RoundService.init()
 	for _, d in desks do makeNpc(d) end
 
 	Remotes.on("Ready", 2, function(player)
+		local pd = pdata[player]
+		-- joined while a test is running: sit it straight away if there is enough of it left
+		if pd and pd.desk and phase == Constants.Phase.Exam and pd.round ~= roundNo
+			and phaseEnds - now() >= Constants.LATE_JOIN_MIN_TIME then
+			resetForRound(player, true)
+			player:SetAttribute("HandedIn", false)
+		end
 		sendState(player)
 		sendProfile(player)
 	end)
@@ -758,6 +786,25 @@ function RoundService.init()
 	Remotes.on("ThrowBall", 2, onThrow)
 	Remotes.on("HandIn", 1, onHandIn)
 	Remotes.on("BuyUpgrade", 2, onBuy)
+	PassService.init(sendProfile)
+	TeacherService.onBark = function(line: string)
+		Remotes.fireAll("GameEvent", "Bark", { line = line })
+	end
+	if IS_STUDIO then
+		-- Studio only: lets a test script act as any player (used by the multiplayer tests in tools/)
+		local hook = Instance.new("BindableEvent")
+		hook.Name = "DgccServerDebug"
+		local acts = { Pose = onPose, Answer = onAnswer, Snap = onSnap, Throw = onThrow, HandIn = onHandIn }
+		acts.StepOut = function() TeacherService.stepOutNow() end
+		acts.Snitch = function(player)   -- turn the classmate beside this player into a teacher's pet
+			local nd = desks[desks[pdata[player].desk].beside]
+			if nd and nd.npc then nd.npc.snitch = true end
+		end
+		hook.Event:Connect(function(name, player, ...)
+			if acts[name] and pdata[player] then acts[name](player, ...) end
+		end)
+		hook.Parent = ServerStorage
+	end
 	DataService.Changed:Connect(function(player)
 		sendProfile(player)
 	end)

@@ -61,6 +61,10 @@ end
 -- Returns seen, distance.
 function TeacherMath.sees(s: State, now: number, target: Vector3, rangeScale: number, closeRange: number): (boolean, number)
 	local pos, yaw, head = TeacherMath.pose(s, now)
+	if s.Mode == "Away" then
+		-- out in the corridor: sees nobody
+		return false, (Vector3.new(target.X - pos.X, 0, target.Z - pos.Z)).Magnitude
+	end
 	local to = Vector3.new(target.X - pos.X, 0, target.Z - pos.Z)
 	local dist = to.Magnitude
 	if dist < 0.05 then return true, dist end
